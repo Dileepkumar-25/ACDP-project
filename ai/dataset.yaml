@@ -1,0 +1,21 @@
+# AI Road Accident Detection Dataset Configuration for YOLOv8
+# Compatible with Ultralytics YOLOv8 train mode
+
+# Dataset directory root
+path: ../data/accident_dataset
+
+# Train, validation, and test image folders (relative to 'path')
+train: images/train
+val: images/val
+test: images/test
+
+# Number of classes
+nc: 5
+
+# Class names
+names:
+  0: accident
+  1: car
+  2: truck
+  3: bus
+  4: motorcycle

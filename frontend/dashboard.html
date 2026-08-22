@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Dashboard | ACDP System</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">🚨</div>
+        <div class="sidebar-brand-text">ACDP DISPATCH</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Surveillance & Alerting</div>
+        <a href="/dashboard.html" class="nav-link active">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/live.html" class="nav-link">
+          <span>📹</span>
+          <span>Live Monitoring</span>
+          <span class="nav-badge badge-new">LIVE</span>
+        </a>
+        <a href="/incidents.html" class="nav-link">
+          <span>🚨</span>
+          <span>Incident Log</span>
+          <span id="topbar-new-badge" class="nav-badge badge-sev-critical" style="display:none;">0</span>
+        </a>
+
+        <div class="nav-section-title">Management</div>
+        <a href="/cameras.html" class="nav-link">
+          <span>🎥</span>
+          <span>Cameras Fleet</span>
+        </a>
+        <a href="/settings.html" class="nav-link">
+          <span>⚙️</span>
+          <span>System Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar js-user-avatar">A</div>
+          <div>
+            <div class="user-name js-user-name">Administrator</div>
+            <div class="user-role js-user-role">ADMIN</div>
+          </div>
+        </div>
+        <button onclick="API.logout()" class="btn btn-outline btn-sm" title="Log Out">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Top Navigation Bar -->
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <span>Command Center</span>
+          <span id="ws-connection-status" class="system-status-indicator">
+            <span class="status-dot"></span> LIVE SURVEILLANCE ACTIVE
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-test-alert" onclick="triggerQuickTestAlert()" class="btn btn-danger btn-sm" style="box-shadow:var(--glow-danger);">
+            ⚡ Trigger Simulation Alert
+          </button>
+          <a href="/live.html" class="btn btn-primary btn-sm">
+            📹 Live Feed &rarr;
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content">
+
+        <!-- Real-Time Emergency Alert Banner (Shown dynamically on WebSocket alert) -->
+        <div id="emergency-alert-banner" class="emergency-alert-banner" style="display: none;">
+          <div class="alert-banner-left">
+            <div class="alert-banner-icon">🚨</div>
+            <div>
+              <div class="alert-banner-title">
+                ACCIDENT DETECTED: <span id="alert-banner-id">INC-2026-001</span>
+              </div>
+              <div class="alert-banner-meta">
+                Location: <strong id="alert-banner-loc">Sample Highway</strong> &bull; 
+                Severity: <span id="alert-banner-sev" class="badge badge-sev-critical">HIGH</span> &bull; 
+                AI Confidence: <strong id="alert-banner-conf">94%</strong>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <a id="alert-banner-link" href="#" class="btn btn-danger btn-sm" style="background:#ffffff; color:#dc2626; font-weight:700;">
+              Investigate & Dispatch &rarr;
+            </a>
+            <button onclick="dismissEmergencyBanner()" class="btn btn-outline btn-sm" style="color:#ffffff;">
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Statistics Row -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Total Incidents</span>
+              <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: var(--accent-primary);">📈</div>
+            </div>
+            <div id="stat-total-incidents" class="stat-value">0</div>
+            <div class="stat-footer">All-time recorded incidents</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Today's Incidents</span>
+              <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-warning);">📅</div>
+            </div>
+            <div id="stat-today-incidents" class="stat-value">0</div>
+            <div class="stat-footer">Logged since 00:00 UTC</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>New Alerts</span>
+              <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: var(--accent-danger);">🚨</div>
+            </div>
+            <div id="stat-new-alerts" class="stat-value" style="color: var(--accent-danger);">0</div>
+            <div class="stat-footer">Pending verification/dispatch</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>High / Critical</span>
+              <div class="stat-icon" style="background: rgba(220, 38, 38, 0.2); color: #ff4d4d;">⚠️</div>
+            </div>
+            <div id="stat-high-severity" class="stat-value">0</div>
+            <div class="stat-footer">Priority emergency incidents</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Resolved</span>
+              <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-success);">✅</div>
+            </div>
+            <div id="stat-resolved" class="stat-value">0</div>
+            <div class="stat-footer">Cleared by field responders</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Active Cameras</span>
+              <div class="stat-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan);">🎥</div>
+            </div>
+            <div id="stat-active-cameras" class="stat-value">0</div>
+            <div class="stat-footer">Surveillance channels online</div>
+          </div>
+        </div>
+
+        <!-- Two-Column Map & Camera Preview Grid -->
+        <div class="dashboard-grid">
+          
+          <!-- Leaflet GIS Map Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>🗺️</span>
+                <span>Incident Geographic Distribution</span>
+              </div>
+              <span style="font-size:0.75rem; color:var(--text-muted);">Real-time GPS Markers</span>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div id="incident-map" class="map-container" style="height: 360px; border-radius: 0; border: none;"></div>
+            </div>
+          </div>
+
+          <!-- Live Primary Camera Preview Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>📹</span>
+                <span>Live AI Vision Feed (CAM-001)</span>
+              </div>
+              <a href="/live.html" class="btn btn-outline btn-sm">Full Surveillance &rarr;</a>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div class="live-video-box" style="height: 310px;">
+                <div class="video-overlay-badge">
+                  <span class="live-rec-dot"></span> LIVE SURVEILLANCE &bull; CAM-001
+                </div>
+                <img src="/api/detection/stream/CAM-001" class="live-video-img" alt="Camera Stream" onerror="this.src='/static/img/cam_placeholder.png'" />
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--text-secondary);">
+                <span>Sector: <strong>NH-16 Express Junction</strong></span>
+                <span class="badge badge-resolved">YOLOv8 AI Engine Active</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Recent Incidents Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🚨</span>
+              <span>Recent Incident Feed</span>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button onclick="loadDashboardData()" class="btn btn-outline btn-sm">🔄 Refresh</button>
+              <a href="/incidents.html" class="btn btn-primary btn-sm">View All Incidents &rarr;</a>
+            </div>
+          </div>
+          <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Evidence</th>
+                    <th>Incident ID</th>
+                    <th>Location Sector</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>AI Confidence</th>
+                    <th>Time Logged</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-incidents-body">
+                  <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                      Loading incident telemetry...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/map.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

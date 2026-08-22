@@ -1,0 +1,40 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Databases & local logs
+data/*.db
+data/accidents.db
+logs/*.log
+*.log
+
+# Large media / evidence artifacts (keep directory structure with .gitkeep if needed)
+evidence/snapshots/*
+!evidence/snapshots/.gitkeep
+evidence/videos/*
+!evidence/videos/.gitkeep
+evidence/uploads/*
+!evidence/uploads/.gitkeep
+evidence/sample_traffic.mp4
+
+# Model weights (optional / large files)
+*.pt
+
+# Environment & Secrets
+.env
+!.env.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

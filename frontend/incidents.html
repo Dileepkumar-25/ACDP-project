@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incident Log & Records | ACDP System</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">🚨</div>
+        <div class="sidebar-brand-text">ACDP DISPATCH</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Surveillance & Alerting</div>
+        <a href="/dashboard.html" class="nav-link">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/live.html" class="nav-link">
+          <span>📹</span>
+          <span>Live Monitoring</span>
+        </a>
+        <a href="/incidents.html" class="nav-link active">
+          <span>🚨</span>
+          <span>Incident Log</span>
+        </a>
+
+        <div class="nav-section-title">Management</div>
+        <a href="/cameras.html" class="nav-link">
+          <span>🎥</span>
+          <span>Cameras Fleet</span>
+        </a>
+        <a href="/settings.html" class="nav-link">
+          <span>⚙️</span>
+          <span>System Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar js-user-avatar">A</div>
+          <div>
+            <div class="user-name js-user-name">Administrator</div>
+            <div class="user-role js-user-role">ADMIN</div>
+          </div>
+        </div>
+        <button onclick="API.logout()" class="btn btn-outline btn-sm" title="Log Out">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      
+      <!-- Topbar -->
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <span>Incident History Repository</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button onclick="exportCSV()" class="btn btn-outline btn-sm">
+            📥 Export CSV
+          </button>
+          <button onclick="loadIncidentsTable()" class="btn btn-primary btn-sm">
+            🔄 Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content">
+
+        <!-- Filters & Search Toolbar -->
+        <div class="card" style="padding: 1.25rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: flex-end;">
+            
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="search-input">Search Records</label>
+              <input type="text" id="search-input" class="form-control" placeholder="Search by ID, location, camera...">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="status-filter">Filter by Status</label>
+              <select id="status-filter" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="NEW">NEW</option>
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="POLICE_NOTIFIED">POLICE NOTIFIED</option>
+                <option value="RESPONDING">RESPONDING</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="FALSE_ALERT">FALSE ALERT</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="severity-filter">Filter by Severity</label>
+              <select id="severity-filter" class="form-control">
+                <option value="ALL">All Severities</option>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Incidents Data Table Card -->
+        <div class="card">
+          <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Evidence</th>
+                    <th>Incident ID</th>
+                    <th>Location / Camera</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>AI Confidence</th>
+                    <th>Date & Time</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="incidents-table-body">
+                  <tr>
+                    <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                      Loading incident records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="card-header" style="border-top: 1px solid var(--border-color); border-bottom: none;">
+            <div id="pagination-info" style="font-size: 0.8rem; color: var(--text-secondary);">
+              Showing 0 - 0 of 0 incidents
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="btn-prev-page" onclick="prevPage()" class="btn btn-outline btn-sm" disabled>
+                &larr; Previous
+              </button>
+              <button id="btn-next-page" onclick="nextPage()" class="btn btn-outline btn-sm" disabled>
+                Next &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/incidents.js"></script>
+</body>
+</html>

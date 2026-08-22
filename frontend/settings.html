@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Settings & Diagnostics | ACDP System</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">🚨</div>
+        <div class="sidebar-brand-text">ACDP DISPATCH</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Surveillance & Alerting</div>
+        <a href="/dashboard.html" class="nav-link">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/live.html" class="nav-link">
+          <span>📹</span>
+          <span>Live Monitoring</span>
+        </a>
+        <a href="/incidents.html" class="nav-link">
+          <span>🚨</span>
+          <span>Incident Log</span>
+        </a>
+
+        <div class="nav-section-title">Management</div>
+        <a href="/cameras.html" class="nav-link">
+          <span>🎥</span>
+          <span>Cameras Fleet</span>
+        </a>
+        <a href="/settings.html" class="nav-link active">
+          <span>⚙️</span>
+          <span>System Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar js-user-avatar">A</div>
+          <div>
+            <div class="user-name js-user-name">Administrator</div>
+            <div class="user-role js-user-role">ADMIN</div>
+          </div>
+        </div>
+        <button onclick="API.logout()" class="btn btn-outline btn-sm" title="Log Out">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      
+      <!-- Topbar -->
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <span>System Settings & Operational Parameters</span>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content" style="max-width: 960px;">
+
+        <!-- Simulation & End-to-End Testing Sandbox -->
+        <div class="card" style="border-left: 4px solid var(--accent-danger);">
+          <div class="card-header">
+            <div class="card-title">
+              <span>⚡</span>
+              <span>Emergency Simulation & Verification Sandbox</span>
+            </div>
+          </div>
+          <div class="card-body" style="display: flex; flex-direction: column; gap: 1rem;">
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">
+              Trigger an instant verified accident simulation. This generates high-resolution snapshot evidence, records an incident in SQLite, updates telemetry metrics, and broadcasts a live emergency alert via WebSocket.
+            </p>
+            <div>
+              <button id="btn-sim-test" onclick="triggerSimulationTest()" class="btn btn-danger" style="box-shadow: var(--glow-danger);">
+                ⚡ Trigger Test Accident Incident
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Verification Pipeline Configuration -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🤖</span>
+              <span>AI Detection & Verification Thresholds</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <form onsubmit="saveSettings(event)">
+              
+              <div class="form-group">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+                  <label class="form-label" style="margin-bottom: 0;">Accident Confidence Threshold</label>
+                  <span id="setting-conf-val" class="mono" style="font-weight: 700; color: var(--accent-cyan);">70%</span>
+                </div>
+                <input type="range" id="setting-conf" min="0.4" max="0.95" step="0.05" value="0.70" style="width: 100%;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem;">
+                  Detections below this probability will not be considered accident candidates.
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                <div class="form-group">
+                  <label class="form-label">Multi-Frame Verification Window</label>
+                  <input type="number" class="form-control" value="5" min="1" max="30">
+                  <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem;">
+                    Required consecutive frames before confirming an incident.
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Alert Cooldown (Seconds)</label>
+                  <input type="number" class="form-control" value="60" min="10" max="600">
+                  <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem;">
+                    Prevents multiple duplicate alerts for the same continuous incident.
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-sm">
+                💾 Save AI Parameters
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Notification / SMTP Email Configuration -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>📧</span>
+              <span>Emergency Dispatch Email Integration (SMTP)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <form onsubmit="saveSettings(event)">
+              
+              <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                  <label class="form-label">SMTP Host</label>
+                  <input type="text" class="form-control" placeholder="smtp.gmail.com" value="smtp.gmail.com">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">SMTP Port</label>
+                  <input type="number" class="form-control" value="587">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                  <label class="form-label">SMTP Username / Email</label>
+                  <input type="text" class="form-control" placeholder="alerts@emergency-center.gov">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Recipient Dispatch Email</label>
+                  <input type="text" class="form-control" placeholder="police.dispatch@emergency.gov.local" value="police.dispatch@emergency.gov.local">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-outline btn-sm">
+                Save Email Settings
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- System Architecture & Environment Info -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🖥️</span>
+              <span>System Telemetry & Architecture</span>
+            </div>
+          </div>
+          <div class="card-body" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">
+              <span style="color: var(--text-muted);">AI Detection Engine:</span>
+              <strong style="color: var(--accent-cyan);">Ultralytics YOLOv8 + Kinematic Collision Tracker</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">
+              <span style="color: var(--text-muted);">Backend Framework:</span>
+              <strong>FastAPI + Uvicorn ASGI Server</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">
+              <span style="color: var(--text-muted);">Database:</span>
+              <strong>SQLite (Production Migratable to PostgreSQL)</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">
+              <span style="color: var(--text-muted);">GIS Mapping:</span>
+              <strong>Leaflet + OpenStreetMap</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--text-muted);">WebSocket Alert Channel:</span>
+              <strong style="color: var(--accent-success);">/ws/alerts (Broadcast Active)</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/settings.js"></script>
+</body>
+</html>

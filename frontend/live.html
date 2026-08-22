@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live AI Surveillance & Monitoring | ACDP System</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">🚨</div>
+        <div class="sidebar-brand-text">ACDP DISPATCH</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Surveillance & Alerting</div>
+        <a href="/dashboard.html" class="nav-link">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/live.html" class="nav-link active">
+          <span>📹</span>
+          <span>Live Monitoring</span>
+          <span class="nav-badge badge-new">LIVE</span>
+        </a>
+        <a href="/incidents.html" class="nav-link">
+          <span>🚨</span>
+          <span>Incident Log</span>
+        </a>
+
+        <div class="nav-section-title">Management</div>
+        <a href="/cameras.html" class="nav-link">
+          <span>🎥</span>
+          <span>Cameras Fleet</span>
+        </a>
+        <a href="/settings.html" class="nav-link">
+          <span>⚙️</span>
+          <span>System Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar js-user-avatar">A</div>
+          <div>
+            <div class="user-name js-user-name">Administrator</div>
+            <div class="user-role js-user-role">ADMIN</div>
+          </div>
+        </div>
+        <button onclick="API.logout()" class="btn btn-outline btn-sm" title="Log Out">🚪</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Topbar -->
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <span>Live Multi-Camera Surveillance</span>
+          <span id="detection-status-badge" class="badge badge-resolved">AI DETECTOR: ACTIVE</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button onclick="openUploadModal()" class="btn btn-outline btn-sm">
+            📤 Upload Video File
+          </button>
+          <button onclick="triggerLiveSimulation()" class="btn btn-danger btn-sm" style="box-shadow:var(--glow-danger);">
+            ⚡ Simulate In-Stream Collision
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content">
+
+        <!-- Stream Selector & Controls Toolbar -->
+        <div class="card" style="padding: 1rem 1.25rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 260px;">
+              <label for="camera-select" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">
+                Active Video Feed:
+              </label>
+              <select id="camera-select" class="form-control" style="max-width: 380px;" onchange="switchCamera(this.value)">
+                <option value="CAM-001">CAM-001 - Main Highway Junction</option>
+              </select>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button id="btn-start-detection" onclick="startDetection()" class="btn btn-success btn-sm" style="display: none;">
+                ▶️ Start AI Analysis
+              </button>
+              <button id="btn-stop-detection" onclick="stopDetection()" class="btn btn-outline btn-sm">
+                ⏸️ Pause AI Analysis
+              </button>
+              <button onclick="switchCamera(activeCameraId)" class="btn btn-outline btn-sm">
+                🔄 Reconnect Stream
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Video Player & Real-time HUD Grid -->
+        <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 1.5rem; align-items: start;">
+          
+          <!-- Live Video Stream -->
+          <div class="card" style="padding: 0; overflow: hidden; background: #000;">
+            <div class="live-video-box" style="height: 520px; border-radius: 0; border: none;">
+              <div class="video-overlay-badge">
+                <span class="live-rec-dot"></span> LIVE SURVEILLANCE &bull; <span id="stream-cam-badge">CAM-001</span>
+              </div>
+              <img id="live-stream-img" src="/api/detection/stream/CAM-001" class="live-video-img" alt="Surveillance Stream" />
+            </div>
+          </div>
+
+          <!-- Real-Time AI Telemetry & HUD Panel -->
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <span>⚡</span>
+                  <span>AI Telemetry HUD</span>
+                </div>
+              </div>
+              <div class="card-body" style="display: flex; flex-direction: column; gap: 1rem;">
+                
+                <div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Stream Processing FPS</div>
+                  <div id="live-fps" style="font-size: 1.6rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-cyan);">
+                    -- FPS
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Collision Risk / Confidence</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem;">
+                    <span id="live-confidence" style="font-size: 1.3rem; font-weight: 700; font-family: var(--font-mono);">0%</span>
+                    <span id="live-severity" class="badge badge-sev-low">NORMAL</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.35rem;">
+                    <span>Multi-Frame Verification</span>
+                    <span>5 Consecutive Frames</span>
+                  </div>
+                  <div style="width: 100%; height: 8px; background: var(--bg-input); border-radius: var(--radius-full); overflow: hidden;">
+                    <div id="live-verif-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.3s;"></div>
+                  </div>
+                </div>
+
+                <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 0.85rem; font-size: 0.8rem; color: var(--text-secondary); border: 1px solid var(--border-color);">
+                  <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.2rem;">Verification Pipeline:</div>
+                  YOLOv8 detects vehicle boundaries &rarr; Temporal tracker computes IoU collisions &rarr; 5-frame verification confirms incident &rarr; Auto-captures evidence.
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Quick Action Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <span>🛠️</span>
+                  <span>Test Operations</span>
+                </div>
+              </div>
+              <div class="card-body" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <button onclick="triggerLiveSimulation()" class="btn btn-danger" style="width: 100%;">
+                  ⚡ Trigger Collision Simulation
+                </button>
+                <button onclick="openUploadModal()" class="btn btn-outline" style="width: 100%;">
+                  📤 Upload Local Video File (.mp4)
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Upload Video File Modal -->
+  <div id="upload-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Video for AI Accident Analysis</h3>
+        <button class="modal-close" onclick="closeModal('upload-modal')">&times;</button>
+      </div>
+      <form id="upload-video-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="video-file-input">Select Video File (.mp4, .avi, .mov)</label>
+            <input type="file" id="video-file-input" class="form-control" accept=".mp4,.avi,.mov" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="video-cam-name">Camera Name / Label</label>
+            <input type="text" id="video-cam-name" class="form-control" placeholder="e.g. Highway Crash Test Feed" value="Uploaded Test Feed">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="video-loc-name">Geographic Location</label>
+            <input type="text" id="video-loc-name" class="form-control" placeholder="e.g. Highway Sector 4" value="NH-16 Test Sector">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('upload-modal')">Cancel</button>
+          <button type="submit" id="btn-upload-submit" class="btn btn-primary">Upload & Monitor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/live.js"></script>
+</body>
+</html>
