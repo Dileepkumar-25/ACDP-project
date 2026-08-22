@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/frontend/index.html" },
+    { "source": "/static/(.*)", "destination": "/frontend/$1" },
+    { "source": "/login", "destination": "/frontend/login.html" },
+    { "source": "/dashboard", "destination": "/frontend/dashboard.html" },
+    { "source": "/live", "destination": "/frontend/live.html" },
+    { "source": "/incidents", "destination": "/frontend/incidents.html" },
+    { "source": "/incident-details", "destination": "/frontend/incident-details.html" },
+    { "source": "/cameras", "destination": "/frontend/cameras.html" },
+    { "source": "/settings", "destination": "/frontend/settings.html" },
+    { "source": "/(.*)", "destination": "/frontend/$1" }
+  ]
+}
