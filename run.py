@@ -12,6 +12,14 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
+# Ensure UTF-8 stdout/stderr encoding on Windows
+if sys.platform == "win32":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
 def generate_sample_traffic_video(target_path: Path):
     """Generates a synthetic sample traffic video clip if missing."""
     if target_path.exists() and target_path.stat().st_size > 10000:
